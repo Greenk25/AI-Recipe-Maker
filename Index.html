@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h2> 1. Recipe Maker </h2>
+
+Your Name: <input id="customerName" placeholder="e.g. John"><br><br>
+please enter your ingredients: <br>
+
+<textarea id="ingredientList" rows="3" cols="60" placeholder="e.g. eggs,potatoes,onion...."></textarea><br><br>
+<button onclick="MakeRecipe()">Submit </button>
+
+<div id="result" style="border:2px solid #a8eb0b; padding:15px; margin-top:15px;"></div>
+
+<script>
+async function MakeRecipe() {
+  const customer = document.getElementById("customerName").value || "Anonymous";
+  const ingredient= document.getElementById("ingredientList").value;
+
+  if (!ingredient.trim()) {
+    alert("Please write atleast one ingredient");
+    return;
+  }
+
+
+  const res = await fetch("http://127.0.0.1:8000/make-recipe", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({customer: customer, ingredient: ingredient})
+  });
+
+  const data = await res.json();
+  
+  console.log("Recipe is made:", data);
+
+  
+  if (data.message) {
+    document.getElementById("result").innerHTML = `<p>${data.message}</p>`;
+    return;
+  }
+  
+  document.getElementById("result").innerHTML = `
+    <h3>⭐ Here is your Recipe ⭐</h3>
+    <h2>${data.Recipe}</h2>
+    <p>Steps: ${data.Steps}</p>
+  `;
+  
+}
+
+</script>
+</body>
+</html>
